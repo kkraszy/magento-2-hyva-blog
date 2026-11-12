@@ -1,0 +1,11 @@
+{
+    "kkkonrad_blog_category": {
+        "column": {"category_id": true, "title": true, "url_key": true, "description": true, "meta_title": true, "meta_description": true, "sort_order": true},
+        "constraint": {"PRIMARY": true, "KKKONRAD_BLOG_CATEGORY_URL_KEY": true}
+    },
+    "kkkonrad_blog_post": {
+        "column": {"post_id": true, "title": true, "url_key": true, "category_id": true, "author": true, "tags": true, "image": true, "excerpt": true, "content": true, "meta_title": true, "meta_description": true, "is_active": true, "published_at": true, "updated_at": true},
+        "index": {"KKKONRAD_BLOG_POST_ACTIVE_PUBLISHED": true},
+        "constraint": {"PRIMARY": true, "KKKONRAD_BLOG_POST_URL_KEY": true, "KKKONRAD_BLOG_POST_CATEGORY_ID": true}
+    }
+}

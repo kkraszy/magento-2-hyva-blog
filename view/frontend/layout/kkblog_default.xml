@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- Shared by the list and the post page (each <update>s it). -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Kkkonrad_Blog::css/blog.css"/>
+    </head>
+    <body>
+        <referenceBlock name="head.additional">
+            <block name="kkblog.og" template="Kkkonrad_Blog::og.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

@@ -1,0 +1,74 @@
+<?php
+/**
+ * Blog home / category / tag. Data set by Controller\Index\Index.
+ * Module CSS (`kk-` classes, css/blog.css) because Tailwind does not scan
+ * module templates; colours and fonts come from each theme's tokens.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+/** @var \Kkkonrad\Blog\Model\Blog $blog */
+$blog = $block->getData('blog');
+$list = $block->getData('list');
+$pageNo = (int)$block->getData('page_no');
+$current = $block->getData('category');
+$tag = $block->getData('tag');
+$card = $block->getChildBlock('card');
+$posts = $list['items'];
+$featured = $pageNo === 1 ? array_shift($posts) : null;
+$pageUrl = fn (int $n) => $current ? $blog->categoryUrl($current, $n) : ($tag ? $blog->tagUrl($tag, $n) : $blog->blogUrl($n));
+?>
+<div class="kk-blog">
+    <header class="kk-blog-head">
+        <p class="kk-eyebrow"><?= $escaper->escapeHtml($block->getData('eyebrow')) ?></p>
+        <h1 class="kk-blog-head__title"><?= $escaper->escapeHtml($block->getData('heading')) ?></h1>
+        <?php if ($block->getData('description')): ?>
+            <p class="kk-blog-head__lead"><?= $escaper->escapeHtml($block->getData('description')) ?></p>
+        <?php endif ?>
+        <?php $categories = array_filter($blog->categories(), fn ($c) => $c['posts'] > 0) ?>
+        <?php if ($categories): ?>
+            <nav class="kk-pills" aria-label="<?= $escaper->escapeHtmlAttr(__('Blog categories')) ?>">
+                <a href="<?= $escaper->escapeUrl($blog->blogUrl()) ?>"
+                   <?= !$current && !$tag ? 'aria-current="page"' : '' ?>><?= $escaper->escapeHtml(__('All')) ?></a>
+                <?php foreach ($categories as $category): ?>
+                    <a href="<?= $escaper->escapeUrl($blog->categoryUrl($category)) ?>"
+                       <?= $current && $current['category_id'] === $category['category_id'] ? 'aria-current="page"' : '' ?>>
+                        <?= $escaper->escapeHtml($category['title']) ?>
+                        <span class="kk-pills__count"><?= (int)$category['posts'] ?></span>
+                    </a>
+                <?php endforeach ?>
+            </nav>
+        <?php endif ?>
+    </header>
+
+    <?php if (!$featured && !$posts): ?>
+        <p class="kk-blog-empty"><?= $escaper->escapeHtml(__('No posts here yet.')) ?></p>
+    <?php endif ?>
+
+    <?php if ($featured): ?>
+        <?= /* @noEscape */ $card->setData('post', $featured)->setData('featured', true)->toHtml() ?>
+    <?php endif ?>
+
+    <?php if ($posts): ?>
+        <div class="kk-blog-grid">
+            <?php foreach ($posts as $post): ?>
+                <?= /* @noEscape */ $card->setData('post', $post)->setData('featured', false)->toHtml() ?>
+            <?php endforeach ?>
+        </div>
+    <?php endif ?>
+
+    <?php if ($list['pages'] > 1): ?>
+        <nav class="kk-pager" aria-label="<?= $escaper->escapeHtmlAttr(__('Pages')) ?>">
+            <?php if ($pageNo > 1): ?>
+                <a href="<?= $escaper->escapeUrl($pageUrl($pageNo - 1)) ?>" rel="prev">← <?= $escaper->escapeHtml(__('Newer')) ?></a>
+            <?php endif ?>
+            <?php for ($n = 1; $n <= $list['pages']; $n++): ?>
+                <a href="<?= $escaper->escapeUrl($pageUrl($n)) ?>" <?= $n === $pageNo ? 'aria-current="page"' : '' ?>><?= $n ?></a>
+            <?php endfor ?>
+            <?php if ($pageNo < $list['pages']): ?>
+                <a href="<?= $escaper->escapeUrl($pageUrl($pageNo + 1)) ?>" rel="next"><?= $escaper->escapeHtml(__('Older')) ?> →</a>
+            <?php endif ?>
+        </nav>
+    <?php endif ?>
+</div>

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="kkblog_default"/>
+    <body>
+        <referenceBlock name="page.main.title" remove="true"/>
+        <referenceContainer name="content">
+            <block name="kkblog.list" template="Kkkonrad_Blog::list.phtml">
+                <arguments>
+                    <argument name="blog" xsi:type="object">Kkkonrad\Blog\Model\Blog</argument>
+                </arguments>
+                <block name="kkblog.card" as="card" template="Kkkonrad_Blog::card.phtml">
+                    <arguments>
+                        <argument name="blog" xsi:type="object">Kkkonrad\Blog\Model\Blog</argument>
+                    </arguments>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

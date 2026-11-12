@@ -1,0 +1,52 @@
+<?php
+/**
+ * One post card. `post` is set by the parent before each toHtml(); `featured`
+ * renders the large first card of the list.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+/** @var \Kkkonrad\Blog\Model\Blog $blog */
+$blog = $block->getData('blog');
+$post = $block->getData('post');
+$featured = (bool)$block->getData('featured');
+$url = $blog->postUrl($post);
+$image = $blog->imageUrl($post);
+$category = $blog->categoryOf($post);
+$tag = $featured ? 'h2' : 'h3';
+?>
+<article class="kk-card<?= $featured ? ' kk-card--featured' : '' ?>">
+    <a class="kk-card__media" href="<?= $escaper->escapeUrl($url) ?>" tabindex="-1" aria-hidden="true">
+        <?php if ($image): ?>
+            <img src="<?= $escaper->escapeUrl($image) ?>" alt=""
+                 width="<?= $featured ? 1600 : 800 ?>" height="<?= $featured ? 1000 : 600 ?>"
+                 <?= $featured ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+        <?php else: ?>
+            <span class="kk-card__placeholder"><?= $escaper->escapeHtml(mb_substr($post['title'], 0, 1)) ?></span>
+        <?php endif ?>
+    </a>
+    <div class="kk-card__body">
+        <?php if ($category): ?>
+            <a class="kk-chip" href="<?= $escaper->escapeUrl($blog->categoryUrl($category)) ?>">
+                <?= $escaper->escapeHtml($category['title']) ?>
+            </a>
+        <?php endif ?>
+        <<?= $tag ?> class="kk-card__title">
+            <a href="<?= $escaper->escapeUrl($url) ?>"><?= $escaper->escapeHtml($post['title']) ?></a>
+        </<?= $tag ?>>
+        <?php if ($post['excerpt']): ?>
+            <p class="kk-card__excerpt"><?= $escaper->escapeHtml($post['excerpt']) ?></p>
+        <?php endif ?>
+        <p class="kk-meta">
+            <time datetime="<?= $escaper->escapeHtmlAttr(substr($post['published_at'], 0, 10)) ?>"><?= $escaper->escapeHtml($blog->date($post)) ?></time>
+            <span aria-hidden="true">·</span>
+            <span><?= $escaper->escapeHtml(__('%1 min read', $blog->minutes($post))) ?></span>
+        </p>
+        <?php if ($featured): ?>
+            <a class="kk-card__more" href="<?= $escaper->escapeUrl($url) ?>" aria-hidden="true" tabindex="-1">
+                <?= $escaper->escapeHtml(__('Read more')) ?> <span>→</span>
+            </a>
+        <?php endif ?>
+    </div>
+</article>

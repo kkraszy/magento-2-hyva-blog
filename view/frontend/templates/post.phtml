@@ -1,0 +1,107 @@
+<?php
+/**
+ * Single post. Data set by Controller\Post\View.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+/** @var \Kkkonrad\Blog\Model\Blog $blog */
+$blog = $block->getData('blog');
+$post = $block->getData('post');
+$category = $blog->categoryOf($post);
+$image = $blog->imageUrl($post);
+$url = $blog->postUrl($post);
+$tags = $blog->tags($post);
+$related = $blog->related($post);
+$card = $block->getChildBlock('card');
+$share = [
+    'Facebook' => 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode($url),
+    'X' => 'https://x.com/intent/post?url=' . rawurlencode($url) . '&text=' . rawurlencode($post['title']),
+    'LinkedIn' => 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode($url),
+    'Pinterest' => 'https://pinterest.com/pin/create/button/?url=' . rawurlencode($url)
+        . ($image ? '&media=' . rawurlencode($image) : '') . '&description=' . rawurlencode($post['title']),
+];
+$jsonLd = array_filter([
+    '@context' => 'https://schema.org',
+    '@type' => 'BlogPosting',
+    'headline' => $post['title'],
+    'description' => $post['excerpt'],
+    'image' => $image,
+    'datePublished' => date(DATE_ATOM, strtotime($post['published_at'])),
+    'dateModified' => date(DATE_ATOM, strtotime($post['updated_at'])),
+    'author' => $post['author'] ? ['@type' => 'Person', 'name' => $post['author']] : null,
+    'mainEntityOfPage' => $url,
+    'keywords' => $tags ? implode(', ', $tags) : null,
+]);
+?>
+<div class="kk-progress" aria-hidden="true"></div>
+<article class="kk-post">
+    <header class="kk-post-head">
+        <?php if ($category): ?>
+            <a class="kk-chip" href="<?= $escaper->escapeUrl($blog->categoryUrl($category)) ?>"><?= $escaper->escapeHtml($category['title']) ?></a>
+        <?php endif ?>
+        <h1 class="kk-post-head__title"><?= $escaper->escapeHtml($post['title']) ?></h1>
+        <?php if ($post['excerpt']): ?>
+            <p class="kk-post-head__lead"><?= $escaper->escapeHtml($post['excerpt']) ?></p>
+        <?php endif ?>
+        <div class="kk-byline">
+            <?php if ($post['author']): ?>
+                <span class="kk-byline__avatar" aria-hidden="true"><?= $escaper->escapeHtml($blog->initials($post['author'])) ?></span>
+            <?php endif ?>
+            <div>
+                <?php if ($post['author']): ?>
+                    <p class="kk-byline__name"><?= $escaper->escapeHtml($post['author']) ?></p>
+                <?php endif ?>
+                <p class="kk-meta">
+                    <time datetime="<?= $escaper->escapeHtmlAttr(substr($post['published_at'], 0, 10)) ?>"><?= $escaper->escapeHtml($blog->date($post)) ?></time>
+                    <span aria-hidden="true">·</span>
+                    <span><?= $escaper->escapeHtml(__('%1 min read', $blog->minutes($post))) ?></span>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <?php if ($image): ?>
+        <figure class="kk-post-hero">
+            <img src="<?= $escaper->escapeUrl($image) ?>" alt="" width="1600" height="900" fetchpriority="high">
+        </figure>
+    <?php endif ?>
+
+    <div class="kk-prose">
+        <?= /* @noEscape */ $blog->content($post) ?>
+    </div>
+
+    <footer class="kk-post-foot">
+        <?php if ($tags): ?>
+            <ul class="kk-tags" aria-label="<?= $escaper->escapeHtmlAttr(__('Tags')) ?>">
+                <?php foreach ($tags as $tag): ?>
+                    <li><a href="<?= $escaper->escapeUrl($blog->tagUrl($tag)) ?>">#<?= $escaper->escapeHtml($tag) ?></a></li>
+                <?php endforeach ?>
+            </ul>
+        <?php endif ?>
+        <div class="kk-share" x-data="{ copied: false }">
+            <span class="kk-share__label"><?= $escaper->escapeHtml(__('Share')) ?></span>
+            <?php foreach ($share as $name => $href): ?>
+                <a href="<?= $escaper->escapeUrl($href) ?>" target="_blank" rel="noopener"><?= $escaper->escapeHtml($name) ?></a>
+            <?php endforeach ?>
+            <button type="button"
+                    @click="navigator.clipboard.writeText(<?= $escaper->escapeHtmlAttr(json_encode($url)) ?>).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
+                <span x-show="!copied"><?= $escaper->escapeHtml(__('Copy link')) ?></span>
+                <span x-show="copied" x-cloak role="status"><?= $escaper->escapeHtml(__('Copied!')) ?></span>
+            </button>
+        </div>
+    </footer>
+</article>
+
+<?php if ($related): ?>
+    <section class="kk-related" aria-labelledby="kk-related-title">
+        <h2 class="kk-related__title" id="kk-related-title"><?= $escaper->escapeHtml(__('Read next')) ?></h2>
+        <div class="kk-blog-grid">
+            <?php foreach ($related as $item): ?>
+                <?= /* @noEscape */ $card->setData('post', $item)->setData('featured', false)->toHtml() ?>
+            <?php endforeach ?>
+        </div>
+    </section>
+<?php endif ?>
+<script type="application/ld+json"><?= /* @noEscape */ json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>

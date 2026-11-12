@@ -1,0 +1,22 @@
+<?php
+/**
+ * Open Graph / Twitter card for blog pages. Data set by the controller.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if (!$block->getData('url')) {
+    return;
+}
+$tags = [
+    'og:type' => $block->getData('image') ? 'article' : 'website',
+    'og:title' => $block->getData('title'),
+    'og:description' => $block->getData('description'),
+    'og:url' => $block->getData('url'),
+    'og:image' => $block->getData('image'),
+    'twitter:card' => $block->getData('image') ? 'summary_large_image' : 'summary',
+];
+?>
+<?php foreach (array_filter($tags) as $property => $content): ?>
+<meta property="<?= $escaper->escapeHtmlAttr($property) ?>" content="<?= $escaper->escapeHtmlAttr($content) ?>">
+<?php endforeach ?>

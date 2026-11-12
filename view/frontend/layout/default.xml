@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- "Blog" in the footer's Company column. The Kkkonrad themes read `company_links` from this block. -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="footer-static-links">
+            <arguments>
+                <argument name="company_links" xsi:type="array">
+                    <item name="kk_blog" xsi:type="array">
+                        <item name="label" xsi:type="string">Blog</item>
+                        <item name="path" xsi:type="string">blog</item>
+                    </item>
+                </argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>

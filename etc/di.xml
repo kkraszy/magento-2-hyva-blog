@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Grid collections straight off the tables: no model or resource model needed -->
+    <virtualType name="Kkkonrad\Blog\Model\PostGrid" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">kkkonrad_blog_post</argument>
+            <argument name="identifierName" xsi:type="string">post_id</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Kkkonrad\Blog\Model\CategoryGrid" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">kkkonrad_blog_category</argument>
+            <argument name="identifierName" xsi:type="string">category_id</argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="kkkonrad_blog_post_listing_data_source" xsi:type="string">Kkkonrad\Blog\Model\PostGrid</item>
+                <item name="kkkonrad_blog_category_listing_data_source" xsi:type="string">Kkkonrad\Blog\Model\CategoryGrid</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

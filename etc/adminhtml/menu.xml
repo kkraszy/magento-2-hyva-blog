@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Kkkonrad_Blog::blog" title="Blog" translate="title" module="Kkkonrad_Blog"
+             sortOrder="30" parent="Magento_Backend::content" resource="Kkkonrad_Blog::blog"/>
+        <add id="Kkkonrad_Blog::posts" title="Posts" translate="title" module="Kkkonrad_Blog" sortOrder="10"
+             parent="Kkkonrad_Blog::blog" action="kkkonrad_blog/post/index" resource="Kkkonrad_Blog::blog"/>
+        <add id="Kkkonrad_Blog::categories" title="Categories" translate="title" module="Kkkonrad_Blog" sortOrder="20"
+             parent="Kkkonrad_Blog::blog" action="kkkonrad_blog/category/index" resource="Kkkonrad_Blog::blog"/>
+    </menu>
+</config>
