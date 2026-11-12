@@ -23,9 +23,13 @@ class Actions extends Column
 
     public function prepareDataSource(array $dataSource): array
     {
+        if (empty($dataSource['data']['items'])) {
+            return $dataSource;
+        }
         $route = $this->getData('config/editUrl');
         $idField = $this->getData('config/indexField');
-        foreach ($dataSource['data']['items'] ?? [] as &$item) {
+        // Not `?? []`: that yields a copy, and the by-reference loop would edit the copy
+        foreach ($dataSource['data']['items'] as &$item) {
             $item[$this->getData('name')]['edit'] = [
                 'href' => $this->url->getUrl($route, ['id' => $item[$idField]]),
                 'label' => __('Edit'),
